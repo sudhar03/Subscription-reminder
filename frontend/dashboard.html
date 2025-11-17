@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FastAPI OAuth</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-rocket"></i>
+                <span>FastAPI OAuth</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+                <button id="logoutBtn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <!-- User Profile Card -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <img id="userAvatar" src="" alt="User Avatar" class="avatar">
+                <div class="profile-info">
+                    <h2 id="userName">Loading...</h2>
+                    <p id="userEmail" class="email">Loading...</p>
+                    <span class="badge-active">
+                        <i class="fas fa-check-circle"></i>
+                        Active Account
+                    </span>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="stat">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                        <p class="stat-label">Member Since</p>
+                        <p id="memberSince" class="stat-value">-</p>
+                    </div>
+                </div>
+                <div class="stat">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <p class="stat-label">Auth Method</p>
+                        <p class="stat-value">Google OAuth</p>
+                    </div>
+                </div>
+                <div class="stat">
+                    <i class="fas fa-key"></i>
+                    <div>
+                        <p class="stat-label">User ID</p>
+                        <p id="userId" class="stat-value">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-circle"></i>
+                    <h3>Profile Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Full Name:</span>
+                        <span id="profileName" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span id="profileEmail" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Google ID:</span>
+                        <span id="googleId" class="info-value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status:</span>
+                        <span id="accountStatus" class="info-value badge-success">Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-lock"></i>
+                    <h3>Security Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Authentication:</span>
+                        <span class="info-value">JWT Token</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Token Status:</span>
+                        <span id="tokenStatus" class="info-value badge-success">Valid</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Session Expires:</span>
+                        <span id="tokenExpiry" class="info-value">30 days</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Last Login:</span>
+                        <span id="lastLogin" class="info-value">Just now</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Management Section -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bell"></i>
+                <h3>Subscription Reminders</h3>
+                <button id="addSubscriptionBtn" class="btn-primary btn-sm">
+                    <i class="fas fa-plus"></i>
+                    Add Subscription
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="subscriptionsList" class="subscriptions-list">
+                    <div class="loader-container">
+                        <div class="loader"></div>
+                        <p>Loading subscriptions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Token Information -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-key"></i>
+                <h3>Your Access Token</h3>
+            </div>
+            <div class="card-body">
+                <p class="card-description">
+                    This is your JWT token used for authentication. Keep it secure!
+                </p>
+                <div class="token-display">
+                    <code id="jwtToken">Loading...</code>
+                    <button id="copyTokenBtn" class="btn-copy">
+                        <i class="fas fa-copy"></i>
+                        Copy
+                    </button>
+                </div>
+                <p class="token-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Never share your token with anyone. It provides full access to your account.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div id="subscriptionModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="modalTitle">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Subscription
+                </h3>
+                <button class="modal-close" onclick="closeSubscriptionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="subscriptionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="subscriptionType">
+                            <i class="fas fa-tag"></i>
+                            Subscription Type *
+                        </label>
+                        <select id="subscriptionType" name="type" required>
+                            <option value="">Select type...</option>
+                            <option value="NETFLIX">Netflix</option>
+                            <option value="AMAZON_PRIME">Amazon Prime</option>
+                            <option value="APPLE_TV_PLUS">Apple TV+</option>
+                            <option value="JIO_HOTSTAR">Jio Hotstar</option>
+                            <option value="ZEE5">Zee5</option>
+                            <option value="SPOTIFY">Spotify</option>
+                            <option value="YOUTUBE_MUSIC">YouTube Music</option>
+                            <option value="YOUTUBE_PREMIUM">YouTube Premium</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subscriptionName">
+                            <i class="fas fa-signature"></i>
+                            Subscription Name *
+                        </label>
+                        <input type="text" id="subscriptionName" name="subscription_name" 
+                               placeholder="e.g., Netflix Premium" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subscriptionAmount">
+                            <i class="fas fa-rupee-sign"></i>
+                            Amount *
+                        </label>
+                        <input type="number" id="subscriptionAmount" name="subscription_amount" 
+                               placeholder="e.g., 649" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subscriptionStartDate">
+                            <i class="fas fa-calendar-alt"></i>
+                            Start Date *
+                        </label>
+                        <input type="date" id="subscriptionStartDate" name="subscription_start_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subscriptionEndDate">
+                            <i class="fas fa-calendar-check"></i>
+                            End Date *
+                        </label>
+                        <input type="date" id="subscriptionEndDate" name="subscription_end_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reminderBeforeDays">
+                            <i class="fas fa-clock"></i>
+                            Remind Before (Days) *
+                        </label>
+                        <input type="number" id="reminderBeforeDays" name="subscription_reminder_before_days" 
+                               placeholder="e.g., 7" min="1" max="365" required>
+                    </div>
+                </div>
+
+                <div class="form-group-checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="whatsappReminder" name="is_whatsapp_reminder">
+                        <span><i class="fab fa-whatsapp"></i> WhatsApp Reminder</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="emailReminder" name="is_email_reminder">
+                        <span><i class="fas fa-envelope"></i> Email Reminder</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeSubscriptionModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary" id="submitSubscriptionBtn">
+                        <i class="fas fa-save"></i>
+                        Save Subscription
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Action completed</span>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticating... - FastAPI OAuth</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="callback-card">
+            <div class="callback-content">
+                <div class="loader-large"></div>
+                <h2>Authenticating with Google</h2>
+                <p id="statusMessage">Please wait while we complete your sign in...</p>
+                
+                <div class="progress-steps">
+                    <div class="step active">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Google Authentication</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <i class="fas fa-circle"></i>
+                        <span>Verifying Credentials</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <i class="fas fa-circle"></i>
+                        <span>Setting Up Account</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal" style="display: none;">
+        <div class="modal-content error">
+            <i class="fas fa-exclamation-circle error-icon"></i>
+            <h3>Authentication Failed</h3>
+            <p id="errorMessage">Something went wrong. Please try again.</p>
+            <button onclick="window.location.href='index.html'" class="btn-primary">
+                Back to Login
+            </button>
+        </div>
+    </div>
+
+    <script src="callback.js"></script>
+</body>
+</html>
+

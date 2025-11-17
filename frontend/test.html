@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-box {
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .success { border-color: #4CAF50; background: #f1f8f4; }
+        .error { border-color: #f44336; background: #fef1f0; }
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #3367d6; }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Backend Connection Test</h1>
+    
+    <div class="test-box">
+        <h2>Configuration</h2>
+        <p><strong>Backend URL:</strong> <span id="backendUrl">http://localhost:8000</span></p>
+        <p><strong>Frontend URL:</strong> <span id="frontendUrl">-</span></p>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 1: Health Check</h2>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <div id="healthResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Google Login Endpoint</h2>
+        <button onclick="testLogin()">Test Login Endpoint</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: CORS Check</h2>
+        <button onclick="testCORS()">Test CORS</button>
+        <div id="corsResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // Display frontend URL
+        document.getElementById('frontendUrl').textContent = window.location.origin;
+
+        async function testHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <p style="color: green;">✅ Success!</p>
+                    <p><strong>Status:</strong> ${response.status}</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ Error!</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Possible issues:</strong></p>
+                    <ul>
+                        <li>Backend is not running</li>
+                        <li>Backend is on different port</li>
+                        <li>CORS is blocking the request</li>
+                    </ul>
+                `;
+                console.error('Health check error:', error);
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/login/google`);
+                const data = await response.json();
+                
+                if (data.url) {
+                    resultDiv.innerHTML = `
+                        <p style="color: green;">✅ Success!</p>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Google OAuth URL received:</strong> ${data.url.substring(0, 100)}...</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p style="color: orange;">⚠️ Warning!</p>
+                        <p>Response received but no OAuth URL found.</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ Error!</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Check:</strong></p>
+                    <ul>
+                        <li>Is backend running?</li>
+                        <li>Is .env file configured?</li>
+                        <li>Are Google OAuth credentials set?</li>
+                    </ul>
+                `;
+                console.error('Login endpoint error:', error);
+            }
+        }
+
+        async function testCORS() {
+            const resultDiv = document.getElementById('corsResult');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                // Test with explicit headers to trigger CORS preflight
+                const response = await fetch(`${API_BASE_URL}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                const data = await response.json();
+                
+                // Check CORS headers
+                const corsHeaders = {
+                    'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+                    'access-control-allow-credentials': response.headers.get('access-control-allow-credentials'),
+                    'access-control-allow-methods': response.headers.get('access-control-allow-methods'),
+                };
+                
+                resultDiv.innerHTML = `
+                    <p style="color: green;">✅ CORS is working!</p>
+                    <p><strong>Response received successfully</strong></p>
+                    <p><strong>CORS Headers:</strong></p>
+                    <pre>${JSON.stringify(corsHeaders, null, 2)}</pre>
+                    <p><strong>Response Data:</strong></p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p style="color: red;">❌ CORS Error!</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>This means:</strong></p>
+                    <ul>
+                        <li>Backend CORS is not configured properly</li>
+                        <li>Origin not in allowed list</li>
+                        <li>Backend needs to be restarted after CORS config</li>
+                    </ul>
+                    <p><strong>Solution:</strong></p>
+                    <ol>
+                        <li>Stop the backend (Ctrl+C)</li>
+                        <li>Start it again: <code>uvicorn app.main:app --reload</code></li>
+                        <li>Refresh this page and test again</li>
+                    </ol>
+                `;
+                console.error('CORS test error:', error);
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            console.log('Frontend Origin:', window.location.origin);
+            console.log('Backend URL:', API_BASE_URL);
+            console.log('Press F12 to see detailed console logs');
+        });
+    </script>
+</body>
+</html>
+
